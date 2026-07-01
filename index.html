@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graph Visualizer — C++ Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────────────────────────── -->
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="4" cy="10" r="2.5" fill="#58a6ff"/>
+      <circle cx="16" cy="4"  r="2.5" fill="#3fb950"/>
+      <circle cx="16" cy="16" r="2.5" fill="#bc8cff"/>
+      <circle cx="10" cy="10" r="2"   fill="#ffa657"/>
+      <line x1="6.2" y1="9.3" x2="8.2" y2="9.8"   stroke="#58a6ff" stroke-width="1.2"/>
+      <line x1="6.2" y1="10.7" x2="8.2" y2="10.2" stroke="#58a6ff" stroke-width="1.2"/>
+      <line x1="11.8" y1="9.2" x2="13.8" y2="5.4"  stroke="#3fb950" stroke-width="1.2"/>
+      <line x1="11.8" y1="10.8" x2="13.8" y2="14.6" stroke="#bc8cff" stroke-width="1.2"/>
+    </svg>
+    graph-viz
+  </div>
+  <span class="badge" style="background:rgba(63,185,80,0.1);color:#3fb950;border-color:rgba(63,185,80,0.3)">BFS · DFS · Dijkstra · Toposort</span>
+
+  <div class="header-right">
+    <div style="font-size:11px;color:var(--muted);font-family:var(--font-mono)">
+      V: <b id="stat-nodes" style="color:var(--text)">0</b>
+      &nbsp;E: <b id="stat-edges" style="color:var(--text)">0</b>
+    </div>
+    <button class="btn-icon" title="GitHub" onclick="window.open('https://github.com','_blank')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- ── Sidebar ────────────────────────────────────────────────────────────── -->
+<aside id="sidebar">
+
+  <!-- Algorithm Selector -->
+  <div class="sidebar-section">
+    <h3>Algorithm</h3>
+    <div class="algo-grid">
+      <button class="algo-btn active" data-algo="bfs">BFS</button>
+      <button class="algo-btn"        data-algo="dfs">DFS</button>
+      <button class="algo-btn"        data-algo="dijkstra">Dijkstra</button>
+      <button class="algo-btn"        data-algo="topo">Toposort</button>
+    </div>
+  </div>
+
+  <!-- Graph Config -->
+  <div class="sidebar-section">
+    <h3>Graph Config</h3>
+
+    <div class="control-row">
+      <label>Source node</label>
+      <select id="source-select" style="width:90px"></select>
+    </div>
+
+    <div class="control-row" style="margin-bottom:0">
+      <label>Animation speed</label>
+    </div>
+    <input type="range" id="speed-slider" min="100" max="1000" value="600" style="margin:6px 0 10px">
+
+    <div class="control-row">
+      <span class="toggle-wrap">
+        <div class="toggle" id="directed-toggle"></div>
+        Directed
+      </span>
+      <span class="toggle-wrap" style="margin-left:auto">
+        <div class="toggle" id="weighted-toggle"></div>
+        Weighted
+      </span>
+    </div>
+  </div>
+
+  <!-- Presets -->
+  <div class="sidebar-section">
+    <h3>Preset Graphs</h3>
+    <div class="preset-chips">
+      <span class="chip" data-preset="simple">Simple</span>
+      <span class="chip" data-preset="dag">DAG</span>
+      <span class="chip" data-preset="weighted">Weighted</span>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="sidebar-section">
+    <h3>Actions</h3>
+    <button class="btn primary" id="run-btn">▶  Run Algorithm</button>
+    <div class="btn-row">
+      <button class="btn" id="reset-btn">↺ Reset</button>
+      <button class="btn danger" id="clear-btn">✕ Clear</button>
+    </div>
+  </div>
+
+</aside>
+
+<!-- ── Canvas ─────────────────────────────────────────────────────────────── -->
+<main id="canvas-area">
+  <!-- Mode toolbar -->
+  <div class="canvas-toolbar">
+    <button class="mode-btn active" data-mode="node">＋ Node</button>
+    <button class="mode-btn"        data-mode="edge">⟶ Edge</button>
+    <button class="mode-btn"        data-mode="select">↖ Select</button>
+    <button class="mode-btn"        data-mode="delete">✕ Delete</button>
+  </div>
+
+  <!-- SVG graph -->
+  <svg id="graph-svg" xmlns="http://www.w3.org/2000/svg">
+    <defs></defs>
+    <g id="edge-layer"></g>
+    <g id="node-layer"></g>
+    <g id="label-layer"></g>
+  </svg>
+
+  <!-- Status bar -->
+  <div class="status-bar" id="status-bar">Click canvas to add nodes</div>
+
+  <!-- Progress -->
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+</main>
+
+<!-- ── Info Panel ─────────────────────────────────────────────────────────── -->
+<aside id="info-panel">
+  <div class="panel-tabs">
+    <button class="tab active" onclick="switchTab('log',this)">Log</button>
+    <button class="tab"        onclick="switchTab('complexity',this)">Complexity</button>
+  </div>
+
+  <div class="panel-content" id="tab-log">
+    <div style="font-size:11px;color:var(--muted);margin-bottom:10px">
+      Step-by-step traversal log
+    </div>
+    <div id="visit-log"></div>
+    <div id="distance-table" style="margin-top:10px"></div>
+  </div>
+
+  <div class="panel-content" id="tab-complexity" style="display:none">
+    <div id="complexity-block"></div>
+
+    <div class="complexity-card" style="margin-top:10px">
+      <h4>C++ Backend</h4>
+      <div class="complexity-row" style="font-size:11px;color:var(--muted)">
+        Algorithms implemented in C++17 with STL containers. Compiled with g++ -O2.
+        Adjacency list for O(V+E) traversal; priority_queue for Dijkstra.
+      </div>
+    </div>
+
+    <div class="complexity-card">
+      <h4>Stack</h4>
+      <div class="complexity-row"><span>Backend</span><span class="tag">C++17</span></div>
+      <div class="complexity-row"><span>Server</span><span class="tag">cpp-httplib</span></div>
+      <div class="complexity-row"><span>JSON</span><span class="tag">nlohmann/json</span></div>
+      <div class="complexity-row"><span>Frontend</span><span class="tag">Vanilla JS</span></div>
+    </div>
+  </div>
+</aside>
+
+<script>
+function switchTab(name, btn) {
+  document.querySelectorAll('.panel-content').forEach(p => p.style.display = 'none');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`tab-${name}`).style.display = 'block';
+  btn.classList.add('active');
+}
+</script>
+<script src="static/js/graph-engine.js"></script>
+</body>
+</html>
